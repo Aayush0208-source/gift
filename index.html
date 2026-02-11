@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0710" />
+  <title>For Sanu — Valentine</title>
+
+  <style>
+    *,*::before,*::after{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:#07040c;
+      color:rgba(255,255,255,.92);
+      overflow-x:hidden;
+    }
+    button,input{font:inherit}
+    :focus-visible{outline:2px solid rgba(255,110,181,.9);outline-offset:3px;border-radius:14px}
+    a{color:inherit;text-decoration:none}
+    .bg{
+      position:fixed; inset:0; z-index:0; overflow:hidden;
+      background:
+        radial-gradient(1200px 700px at 20% 10%, rgba(255, 92, 147, 0.20), transparent 60%),
+        radial-gradient(900px 600px at 80% 30%, rgba(120, 90, 255, 0.15), transparent 60%),
+        linear-gradient(180deg, #06020b, #090315 50%, #05010a);
+    }
+    .bgPanel{
+      position:absolute; inset:0;
+      background-position:center;
+      background-repeat:no-repeat;
+      background-size:cover;
+      transform:scale(1.06);
+      filter:saturate(1.05) contrast(1.08) brightness(0.92);
+      opacity:0;
+      transition:opacity 1200ms ease;
+      will-change:opacity,transform;
+    }
+    .bgPanel.isOn{opacity:1}
+    .bgPanel.kenburns{animation:kenburns 12s ease-in-out infinite alternate}
+    @keyframes kenburns{
+      from{transform:scale(1.06) translate3d(0,0,0)}
+      to{transform:scale(1.14) translate3d(-1.5%,-1.2%,0)}
+    }
+    .vignette{
+      position:absolute; inset:-2%;
+      pointer-events:none; z-index:2;
+      background:
+        radial-gradient(1200px 900px at 50% 30%, rgba(0,0,0,0.00), rgba(0,0,0,0.62)),
+        linear-gradient(0deg, rgba(0,0,0,0.55), rgba(0,0,0,0.10) 40%, rgba(0,0,0,0.60));
+    }
+    .grain{
+      position:absolute; inset:-30%;
+      pointer-events:none; opacity:.12; z-index:3;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E");
+      transform:rotate(7deg);
+      animation:grainMove 10s steps(8) infinite;
+    }
+    @keyframes grainMove{
+      0%{transform:translate3d(0,0,0) rotate(7deg)}
+      100%{transform:translate3d(-6%,-6%,0) rotate(7deg)}
+    }
+    .hearts{position:absolute; inset:0; z-index:4; pointer-events:none; overflow:hidden}
+    .heart{
+      position:absolute;
+      width:18px;height:18px;opacity:0;
+      animation:floatUp linear infinite;
+      filter:blur(.2px);
+    }
+    .heart::before,.heart::after{
+      content:"";position:absolute;width:10px;height:10px;border-radius:50%;
+      background:rgba(255,98,152,.85);
+      box-shadow:0 0 18px rgba(255,98,152,.35);
+      top:4px;
+    }
+    .heart::before{left:2px}
+    .heart::after{left:7px}
+    .heart span{
+      position:absolute;left:5px;top:9px;width:10px;height:10px;
+      background:rgba(255,98,152,.85);
+      transform:rotate(45deg);
+      border-radius:2px;
+    }
+    @keyframes floatUp{
+      0%{transform:translate3d(var(--x),110vh,0) scale(var(--s)) rotate(0deg);opacity:0}
+      10%{opacity:var(--o)}
+      85%{opacity:var(--o)}
+      100%{transform:translate3d(calc(var(--x) + var(--dx)),-20vh,0) scale(var(--s)) rotate(18deg);opacity:0}
+    }
+
+    .app{
+      position:relative; z-index:10;
+      min-height:100%;
+      display:grid; place-items:center;
+      padding:18px;
+      padding-bottom:calc(18px + env(safe-area-inset-bottom));
+    }
+    .card{
+      width:min(1060px,100%);
+      border-radius:28px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
+      border:1px solid rgba(255,255,255,0.14);
+      box-shadow:0 25px 70px rgba(0,0,0,0.55), inset 0 1px 0 rgba(255,255,255,0.14);
+      backdrop-filter:blur(16px);
+      overflow:hidden;
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      padding:14px 18px;
+      background:rgba(0,0,0,0.20);
+      border-bottom:1px solid rgba(255,255,255,0.10);
+    }
+    .brand{display:flex;align-items:center;gap:10px;min-width:0}
+    .badge{
+      width:38px;height:38px;display:grid;place-items:center;
+      border-radius:14px;
+      background:radial-gradient(circle at 30% 30%, rgba(255, 96, 160, 0.95), rgba(156, 96, 255, 0.55));
+      box-shadow:0 10px 25px rgba(255, 90, 170, 0.24);
+      font-size:18px;
+    }
+    .brandText .title{
+      margin:0;font-size:14px;letter-spacing:.12em;text-transform:uppercase;
+      color:rgba(255,255,255,.75)
+    }
+    .brandText .subtitle{
+      margin:2px 0 0;font-size:16px;font-weight:650;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    }
+
+    .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+    .pill{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:10px 12px;border-radius:14px;
+      background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.12);
+    }
+    .tinyLabel{font-size:12px;color:rgba(255,255,255,.75);letter-spacing:.02em}
+    .slider{width:110px}
+
+    .btn{
+      cursor:pointer;
+      border:0;border-radius:14px;
+      padding:10px 14px;
+      font-weight:650;
+      color:rgba(255,255,255,.95);
+      background:rgba(255,255,255,0.12);
+      border:1px solid rgba(255,255,255,0.16);
+      transition:transform 150ms ease, background 150ms ease, border-color 150ms ease;
+      user-select:none;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .btn:hover{transform:translateY(-1px);background:rgba(255,255,255,0.16)}
+    .btn:active{transform:translateY(0) scale(0.98)}
+    .btnPrimary{
+      background:radial-gradient(circle at 20% 20%, rgba(255, 80, 140, 0.95), rgba(132, 90, 255, 0.70));
+      border-color:rgba(255,255,255,0.20);
+      box-shadow:0 18px 40px rgba(255, 80, 140, 0.22);
+    }
+    .btnDanger{background:rgba(255, 80, 140, 0.14);border-color:rgba(255, 80, 140, 0.22)}
+    .btnGhost{
+      background:transparent;
+      border-color:rgba(255,255,255,0.14);
+    }
+
+    .scene{display:none;padding:22px 18px 20px}
+    .scene.isActive{display:block}
+
+    .grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;padding:14px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .panel{
+      padding:18px;border-radius:22px;
+      background:rgba(0,0,0,0.18);
+      border:1px solid rgba(255,255,255,0.10);
+    }
+    .headline{
+      margin:0;
+      font-size:clamp(26px,3.2vw,44px);
+      line-height:1.08;
+      letter-spacing:-0.02em;
+    }
+    .spark{
+      background:linear-gradient(90deg, rgba(255, 90, 170, 1), rgba(150, 110, 255, 1));
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .sub{
+      margin:10px 0 0;
+      font-size:15px;line-height:1.65;
+      color:rgba(255,255,255,.80);
+      max-width:70ch;
+    }
+    .ctaRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+
+    .meter{
+      height:12px;border-radius:999px;overflow:hidden;
+      background:rgba(255,255,255,0.10);
+      border:1px solid rgba(255,255,255,0.12);
+    }
+    .meter > div{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, rgba(255, 90, 170, 0.95), rgba(150, 110, 255, 0.95));
+      transition:width 250ms ease;
+    }
+
+    /* Love letter reading area (mobile-friendly) */
+    .letterWrap{
+      padding:14px;
+      border-radius:22px;
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.10);
+      max-height:min(62vh, 620px);
+      overflow:auto;
+      scroll-behavior:smooth;
+      -webkit-overflow-scrolling:touch;
+    }
+    .letterWrap::-webkit-scrollbar{height:10px;width:10px}
+    .letterWrap::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.14);border-radius:999px}
+    .letterWrap::-webkit-scrollbar-track{background:rgba(0,0,0,0.12)}
+
+    .letter{
+      display:grid;
+      gap:12px;
+      font-size:15px;
+      line-height:1.8;
+      color:rgba(255,255,255,0.90);
+    }
+    .para{
+      margin:0;
+      padding:12px 12px;
+      border-radius:16px;
+      background:rgba(0,0,0,0.16);
+      border:1px solid rgba(255,255,255,0.10);
+      transform:translateY(6px);
+      opacity:0;
+      transition:opacity 700ms ease, transform 700ms ease, background 250ms ease;
+    }
+    .para.isIn{
+      opacity:1;
+      transform:translateY(0);
+    }
+    .para:hover{
+      background:rgba(255,255,255,0.08);
+    }
+
+    .chipRow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    .chip{
+      padding:10px 12px;border-radius:14px;
+      background:rgba(255,255,255,0.08);
+      border:1px solid rgba(255,255,255,0.12);
+      display:flex;gap:8px;align-items:center;
+      color:rgba(255,255,255,0.86);
+      font-size:13px;
+    }
+    .chip b{color:rgba(255,255,255,0.95)}
+
+    /* Lightbox slideshow */
+    .lightbox{
+      position:fixed; inset:0; z-index:50;
+      display:none;
+      background:rgba(0,0,0,0.86);
+      backdrop-filter:blur(8px);
+    }
+    .lightbox.isOn{display:grid}
+    .lbStage{
+      position:relative;width:100%;height:100%;
+      display:grid;place-items:center;
+      padding:18px;
+      padding-top:calc(18px + env(safe-area-inset-top));
+      padding-bottom:calc(18px + env(safe-area-inset-bottom));
+    }
+    .lbImg{
+      width:100%;height:100%;
+      max-width:1200px;
+      max-height:90vh;
+      border-radius:18px;
+      border:1px solid rgba(255,255,255,0.14);
+      box-shadow:0 25px 70px rgba(0,0,0,0.70);
+      background:rgba(255,255,255,0.06);
+      object-fit:contain;
+      object-position:center;
+    }
+    .lbHud{
+      position:absolute; top:14px; left:14px; right:14px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;
+      pointer-events:none;
+    }
+    .lbHud>*{pointer-events:auto}
+    .lbChip{
+      padding:10px 12px;border-radius:14px;
+      background:rgba(255,255,255,0.10);
+      border:1px solid rgba(255,255,255,0.16);
+      color:rgba(255,255,255,0.88);
+      font-size:13px;
+      display:inline-flex;gap:8px;align-items:center;
+    }
+    .lbNav{
+      position:absolute; inset:0;
+      display:flex; align-items:center; justify-content:space-between;
+      pointer-events:none;
+      padding:0 14px;
+    }
+    .lbArrow{
+      pointer-events:auto;
+      width:48px;height:48px;border-radius:16px;
+      border:1px solid rgba(255,255,255,0.16);
+      background:rgba(255,255,255,0.10);
+      display:grid;place-items:center;
+      cursor:pointer;
+      transition:transform 150ms ease, background 150ms ease;
+      user-select:none;
+    }
+    .lbArrow:hover{transform:translateY(-1px);background:rgba(255,255,255,0.16)}
+    .lbArrow:active{transform:translateY(0) scale(0.98)}
+
+    /* Confetti */
+    .confetti{position:fixed; inset:0; z-index:60; pointer-events:none; display:none}
+    .confetti.isOn{display:block}
+    canvas{display:block}
+
+    @media (prefers-reduced-motion: reduce){
+      .bgPanel.kenburns{animation:none}
+      .heart{animation:none;display:none}
+      .grain{animation:none}
+      .para{transition:none}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="bg" aria-hidden="true">
+    <div id="bgA" class="bgPanel kenburns"></div>
+    <div id="bgB" class="bgPanel kenburns"></div>
+    <div class="vignette"></div>
+    <div class="grain"></div>
+    <div class="hearts" id="hearts"></div>
+  </div>
+
+  <div class="confetti" id="confetti"><canvas id="confettiCanvas"></canvas></div>
+
+  <div class="lightbox" id="lightbox" aria-hidden="true">
+    <div class="lbStage">
+      <img id="lbImg" class="lbImg" alt="Slideshow image" />
+      <div class="lbHud">
+        <div class="lbChip">📸 <span id="lbCount">1 / 1</span></div>
+        <button class="btn btnDanger" id="lbClose" title="Close (Esc)">Close</button>
+      </div>
+      <div class="lbNav">
+        <div class="lbArrow" id="lbPrev" title="Previous (←)">←</div>
+        <div class="lbArrow" id="lbNext" title="Next (→)">→</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="app">
+    <div class="card">
+      <div class="topbar">
+        <div class="brand">
+          <div class="badge" aria-hidden="true">💘</div>
+          <div class="brandText">
+            <p class="title">VALENTINE</p>
+            <p class="subtitle">For <span id="nameTarget">Sanu</span> — from your person</p>
+          </div>
+        </div>
+
+        <div class="controls">
+          <div class="pill" title="Volume">
+            <span class="tinyLabel">Music</span>
+            <input class="slider" id="vol" type="range" min="0" max="1" step="0.01" value="0.55" aria-label="Music volume" />
+          </div>
+          <button class="btn" id="openSlideshow">Slideshow</button>
+          <button class="btn btnDanger" id="restartBtn">Restart</button>
+        </div>
+      </div>
+
+      <!-- INTRO -->
+      <section class="scene isActive" id="sceneIntro">
+        <div class="grid">
+          <div class="panel">
+            <h1 class="headline">
+              Hey <span class="spark">Sanu</span>…
+              <br/>this is for you. 🌙✨
+            </h1>
+            <p class="sub">
+              Press <b>YES</b> and let it play like a soft movie: photos behind, music looping, and a love letter that doesn’t hold back. 💞
+            </p>
+
+            <div class="ctaRow">
+              <button class="btn btnPrimary" id="yesBtn">YES 💗</button>
+              <button class="btn btnGhost" id="noBtn">No 🙃</button>
+            </div>
+
+            <div class="chipRow" style="margin-top:14px;">
+              <div class="chip">🎶 <span>Music loops</span></div>
+              <div class="chip">📸 <span>Fullscreen photos</span></div>
+              <div class="chip">🎉 <span>Tap for confetti</span></div>
+            </div>
+
+            <div style="margin-top:14px;">
+              <div class="meter" aria-label="Loading">
+                <div id="meterBar"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <p class="qHint" style="margin:0">
+              If you press “No”, it will try again. 😌
+            </p>
+            <p class="qHint" id="noMsg" style="display:none; margin-top:10px;">
+              Not accepted. Press YES. 💘
+            </p>
+
+            <div class="ctaRow" style="margin-top:14px;">
+              <button class="btn" id="confettiBtn">Confetti 🎉</button>
+              <button class="btn" id="heartBtn">Send Hearts 💞</button>
+            </div>
+
+            <p class="qHint" style="margin-top:12px;">
+              Tip-free. Just vibes. 🌹
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOVE LETTER -->
+      <section class="scene" id="sceneLetter">
+        <div class="grid">
+          <div class="panel">
+            <h2 class="headline" style="font-size:clamp(22px,2.6vw,34px); margin-bottom:10px;">
+              A letter that says what my heart keeps repeating… 💌
+            </h2>
+            <div class="letterWrap" id="letterWrap" aria-label="Love letter">
+              <div class="letter" id="letter"></div>
+            </div>
+
+            <div class="ctaRow" style="margin-top:12px;">
+              <button class="btn btnPrimary" id="burstBtn">Make It Rain Confetti 🎉</button>
+              <button class="btn" id="toTopBtn">Back to Top ⤴️</button>
+            </div>
+
+            <div class="chipRow" style="margin-top:12px;">
+              <div class="chip">🫶 <span>Scroll slowly</span></div>
+              <div class="chip">✨ <span>Tap paragraphs</span></div>
+              <div class="chip">💗 <span>Music stays on</span></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <h3 class="qTitle" style="margin:0 0 6px;">Moments</h3>
+            <p class="qHint" style="margin:0 0 12px;">
+              Open the fullscreen slideshow anytime.
+            </p>
+            <div class="ctaRow">
+              <button class="btn btnPrimary" id="openLightboxFromLetter">Open Fullscreen 📸</button>
+              <button class="btn" id="confettiBtn2">Confetti 🎉</button>
+            </div>
+
+            <div style="margin-top:14px;">
+              <p class="qHint" style="margin:0 0 8px;">Reading progress</p>
+              <div class="meter"><div id="readBar"></div></div>
+              <p class="qHint" id="readPct" style="margin-top:10px; margin-bottom:0;">0%</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <audio id="music" preload="auto" loop playsinline></audio>
+
+  <script>
+    /* =========================
+       CONFIG
+    ========================== */
+    const PERSON_NAME = "Sanu";
+    const MUSIC_FILE = "music.mp3";
+
+    const PHOTOS = [
+      "IMG_3068.jpg",
+      "IMG_3108.JPG",
+      "IMG_3114.jpg",
+      "IMG_3214.jpg",
+      "IMG_3249.jpg",
+      "IMG_3260.jpg",
+      "IMG_3500.JPG",
+      "IMG_3552.jpg",
+      "IMG_3559.jpg",
+    ];
+
+    const BG_SLIDE_MS = 6500;
+
+    /* =========================
+       DOM
+    ========================== */
+    const $ = (q, root=document) => root.querySelector(q);
+    const clamp = (n,a,b) => Math.max(a, Math.min(b,n));
+    const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+    $("#nameTarget").textContent = PERSON_NAME;
+
+    const sceneIntro = $("#sceneIntro");
+    const sceneLetter = $("#sceneLetter");
+
+    const yesBtn = $("#yesBtn");
+    const noBtn = $("#noBtn");
+    const noMsg = $("#noMsg");
+
+    const restartBtn = $("#restartBtn");
+
+    const openSlideshowBtn = $("#openSlideshow");
+    const openLightboxFromLetter = $("#openLightboxFromLetter");
+
+    const meterBar = $("#meterBar");
+    const readBar = $("#readBar");
+    const readPct = $("#readPct");
+
+    const confettiBtn = $("#confettiBtn");
+    const confettiBtn2 = $("#confettiBtn2");
+    const burstBtn = $("#burstBtn");
+    const heartBtn = $("#heartBtn");
+    const toTopBtn = $("#toTopBtn");
+
+    const letterWrap = $("#letterWrap");
+    const letterEl = $("#letter");
+
+    const lightbox = $("#lightbox");
+    const lbImg = $("#lbImg");
+    const lbCount = $("#lbCount");
+    const lbPrev = $("#lbPrev");
+    const lbNext = $("#lbNext");
+    const lbClose = $("#lbClose");
+
+    const bgA = $("#bgA");
+    const bgB = $("#bgB");
+    const hearts = $("#hearts");
+
+    const music = $("#music");
+    const vol = $("#vol");
+
+    const confettiWrap = $("#confetti");
+    const confettiCanvas = $("#confettiCanvas");
+
+    /* =========================
+       STATE
+    ========================== */
+    let bgIndex = 0;
+    let bgTimer = null;
+    let bgShowingA = true;
+
+    let lbIndex = 0;
+
+    /* =========================
+       MUSIC (loop; never paused by buttons)
+       NOTE: browsers require a user gesture to start audio
+    ========================== */
+    music.src = MUSIC_FILE;
+    music.loop = true;
+    music.volume = Number(vol.value);
+
+    async function startMusicIfNeeded() {
+      if (!music.paused) return;
+      try { await music.play(); } catch { /* autoplay policy */ }
+    }
+
+    vol.addEventListener("input", () => {
+      music.volume = Number(vol.value);
+      // keep running; never auto-pause
+    });
+
+    /* =========================
+       HEARTS BACKGROUND DECOR
+    ========================== */
+    function spawnHearts(){
+      hearts.innerHTML = "";
+      const count = 18;
+      for(let i=0;i<count;i++){
+        const h = document.createElement("div");
+        h.className = "heart";
+        const span = document.createElement("span");
+        h.appendChild(span);
+
+        const x = Math.random()*100;
+        const dx = (Math.random()*14 - 7) + "vw";
+        const dur = (10 + Math.random()*10);
+        const delay = Math.random()*6;
+        const s = 0.8 + Math.random()*1.6;
+        const o = 0.18 + Math.random()*0.25;
+
+        h.style.setProperty("--x", x + "vw");
+        h.style.setProperty("--dx", dx);
+        h.style.setProperty("--s", s);
+        h.style.setProperty("--o", o);
+        h.style.animationDuration = dur + "s";
+        h.style.animationDelay = delay + "s";
+        hearts.appendChild(h);
+      }
+    }
+    spawnHearts();
+
+    /* =========================
+       SCENES
+    ========================== */
+    function showScene(sceneEl){
+      [sceneIntro, sceneLetter].forEach(s => s.classList.remove("isActive"));
+      sceneEl.classList.add("isActive");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetAll(){
+      closeLightbox();
+      showScene(sceneIntro);
+      noMsg.style.display = "none";
+      // music keeps looping; do not stop
+      letterWrap.scrollTop = 0;
+      updateReadProgress();
+    }
+
+    /* =========================
+       PHOTO PRELOAD + BACKGROUND SLIDESHOW
+    ========================== */
+    function preloadPhotos(list){
+      let loaded = 0;
+      const total = Math.max(1, list.length);
+      meterBar.style.width = "0%";
+
+      return Promise.all(list.map(src => new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => { loaded++; meterBar.style.width = ((loaded/total)*100).toFixed(0) + "%"; resolve(true); };
+        img.onerror = () => { loaded++; meterBar.style.width = ((loaded/total)*100).toFixed(0) + "%"; resolve(false); };
+        img.src = src;
+      })));
+    }
+
+    function setBg(panel, src){
+      panel.style.backgroundImage = `url("${src}")`;
+    }
+
+    function startBgSlideshow(){
+      if(!PHOTOS.length) return;
+      setBg(bgA, PHOTOS[0]);
+      bgA.classList.add("isOn");
+      bgB.classList.remove("isOn");
+
+      stopBgSlideshow();
+      bgTimer = setInterval(() => {
+        bgIndex = (bgIndex + 1) % PHOTOS.length;
+        const nextSrc = PHOTOS[bgIndex];
+
+        if(bgShowingA){
+          setBg(bgB, nextSrc);
+          bgB.classList.add("isOn");
+          bgA.classList.remove("isOn");
+        } else {
+          setBg(bgA, nextSrc);
+          bgA.classList.add("isOn");
+          bgB.classList.remove("isOn");
+        }
+        bgShowingA = !bgShowingA;
+      }, BG_SLIDE_MS);
+    }
+
+    function stopBgSlideshow(){
+      if(bgTimer) clearInterval(bgTimer);
+      bgTimer = null;
+    }
+
+    /* =========================
+       LIGHTBOX SLIDESHOW
+    ========================== */
+    function openLightbox(startIndex=0){
+      if(!PHOTOS.length) return;
+      lbIndex = clamp(startIndex, 0, PHOTOS.length - 1);
+      lightbox.classList.add("isOn");
+      lightbox.setAttribute("aria-hidden","false");
+      setLightboxImage();
+    }
+    function closeLightbox(){
+      lightbox.classList.remove("isOn");
+      lightbox.setAttribute("aria-hidden","true");
+    }
+    function setLightboxImage(){
+      lbImg.src = PHOTOS[lbIndex];
+      lbCount.textContent = `${lbIndex + 1} / ${PHOTOS.length}`;
+    }
+    function nextLb(){ lbIndex = (lbIndex + 1) % PHOTOS.length; setLightboxImage(); }
+    function prevLb(){ lbIndex = (lbIndex - 1 + PHOTOS.length) % PHOTOS.length; setLightboxImage(); }
+
+    /* =========================
+       CONFETTI (canvas)
+    ========================== */
+    function resizeConfetti(){
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+      confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+      confettiCanvas._dpr = dpr;
+      confettiCanvas.style.width = "100%";
+      confettiCanvas.style.height = "100%";
+    }
+    window.addEventListener("resize", resizeConfetti);
+
+    function burstConfetti(durationMs=2200, intensity=260){
+      confettiWrap.classList.add("isOn");
+      resizeConfetti();
+
+      const ctx = confettiCanvas.getContext("2d");
+      const dpr = confettiCanvas._dpr || 1;
+      const W = confettiCanvas.width;
+      const H = confettiCanvas.height;
+
+      const colors = [
+        [255, 90, 170],
+        [150, 110, 255],
+        [255, 210, 120],
+        [255, 255, 255],
+      ];
+
+      const pieces = [];
+      const count = Math.max(80, Math.floor(intensity));
+      for(let i=0;i<count;i++){
+        const c = colors[Math.floor(Math.random()*colors.length)];
+        pieces.push({
+          x: W*0.5 + (Math.random()-0.5)*W*0.28,
+          y: H*0.34 + (Math.random()-0.5)*H*0.12,
+          vx: (Math.random()-0.5)*8*dpr,
+          vy: (-Math.random()*10 - 6)*dpr,
+          g: (0.35 + Math.random()*0.25)*dpr,
+          r: (2 + Math.random()*5)*dpr,
+          a: 0.95,
+          rot: Math.random()*Math.PI,
+          vr: (Math.random()-0.5)*0.2,
+          c
+        });
+      }
+
+      const t0 = performance.now();
+      function tick(now){
+        const t = now - t0;
+        ctx.clearRect(0,0,W,H);
+        for(const p of pieces){
+          p.vy += p.g;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          p.a = Math.max(0, 1 - t/durationMs);
+
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.a;
+          ctx.fillStyle = `rgb(${p.c[0]},${p.c[1]},${p.c[2]})`;
+          ctx.fillRect(-p.r, -p.r, p.r*2.2, p.r*1.5);
+          ctx.restore();
+        }
+        if(t < durationMs) requestAnimationFrame(tick);
+        else{
+          confettiWrap.classList.remove("isOn");
+          ctx.clearRect(0,0,W,H);
+        }
+      }
+      requestAnimationFrame(tick);
+    }
+
+    /* =========================
+       HEART TRAIL (tap = hearts)
+    ========================== */
+    function heartTrailBurst(clientX, clientY){
+      // small localized confetti burst + micro sparkle
+      burstConfetti(1200, 140);
+
+      // subtle background heart spawn refresh
+      spawnHearts();
+    }
+
+    /* =========================
+       1500-ish word LOVE LETTER (emojis + confetti lines)
+       (Rendered as interactive paragraphs)
+    ========================== */
+    const LOVE_LETTER = [
+      `Sanu 💗— if I could turn my feelings into a sky, it would be the kind that never runs out of stars. ✨ Every time I think of you, something inside me gets quieter in the best way, like the world finally stops shouting and starts singing. 🎶`,
+      `I don’t love you in a small, careful way. I love you in a “wake up and choose you again” way. I love you in a “I’ll keep learning you forever” way. I love you in a “you make ordinary moments feel cinematic” way. 🎬💞`,
+      `You are my favorite thought. Not the loud kind— the warm kind. The kind that sits in my chest and feels like home. 🏡💕 Even when I’m busy, even when the day is heavy, your name shows up softly in my mind like a comfort song. 🎧`,
+      `I love how you make life look brighter without even trying. Like… the world doesn’t change, but the way I see it does. 🌙✨ Your smile is a light switch for my mood. Your laugh is a reset button for my stress. 😌💗`,
+      `Sometimes I wonder how someone can be both calm and exciting at the same time. And then you walk into my thoughts and I remember: it’s you. You’re the peace I want to keep, and the thrill I never want to lose. 🌹⚡`,
+      `If love had a language, you would be my fluency. I can’t explain it perfectly, but I feel it perfectly. Like my heart learned your rhythm and decided it never wants to unlearn it. 🫀🎵`,
+      `I love your presence. Not just when you’re next to me— even when you’re far, your presence feels like a soft blanket around my life. 🧸💞 You are the “I’m okay” that arrives before I even say I’m not.`,
+      `You know what’s crazy? Even in silence, you feel loud to me. Not noisy— meaningful. Your existence feels like a statement: that love can be gentle and still be powerful. 🌸💪`,
+      `When I look at our photos, I don’t just see moments. I see proof. Proof that the best parts of my life are the ones where you exist in them. 📸💗 Proof that my happiest days have your fingerprints on them. 🫶`,
+      `I love the way you make me want to be better without ever making me feel not enough. That’s a rare kind of love. That’s the kind of love that heals. That’s the kind of love I want to protect. 🛡️💞`,
+      `If I had a thousand lifetimes, I think I’d still look for you. Because the feeling of “you” is not replaceable. It’s not negotiable. It’s not something my heart can forget once it has known it. ♾️💘`,
+      `I want to be the person who adds softness to your days. I want to be your safe place when the world feels sharp. I want to be the reason you smile at your phone. 📱😊 I want to be the “good” in your “good morning.” 🌅`,
+      `I love the small things: the way you say certain words, the way your eyes look when you’re happy, the way your mood changes the atmosphere around you. 🌈 It’s like you carry your own weather— and I love every season of you. ☀️🌧️`,
+      `I love you when you’re confident and glowing. I love you when you’re tired and quiet. I love you when you’re serious. I love you when you’re playful. I love you in every version because every version is still you. 💗`,
+      `You are not just someone I love. You are someone I choose. In the simplest, strongest way. Every day, again. Even on the days when life is messy— especially on those days— I choose you. 🫶💞`,
+      `I want our love to be the kind that lasts because it is cared for. The kind that grows because it is protected. The kind that stays because it is understood. 🌱🤍`,
+      `If my feelings had a sound, they would be a heartbeat with confetti. 🎉🫀 A steady drum that says: “Sanu… Sanu… Sanu…” like the world’s sweetest repetition. 💗`,
+      `Sometimes I get overwhelmed because I realize how much you matter to me. Like… if love had weight, mine for you would be the heaviest thing I’ve ever carried— and I’d still hold it with a smile. 😊💞`,
+      `I want to be there for you in real ways. Not just words. I want to show up— in your wins, in your worries, in your quiet days, in your loud days. I want to be consistent. I want to be reliable. I want to be your “always.” 🧭❤️`,
+      `I don’t want a perfect story. I want a real one. With you. A story where we laugh too much, forgive quickly, and keep choosing love even when it requires effort. Because you’re worth effort. You’re worth patience. You’re worth growth. 🌹`,
+      `You make me feel like love isn’t something I’m chasing. It’s something I’m living. Like I’m not running toward happiness— I’m standing in it, because you are here. 🕊️💗`,
+      `If you ever doubt yourself, I want you to remember this: you are deeply loved. You are valued. You are admired. You are the kind of person who changes a room just by being in it. 🌟`,
+      `I love you with a softness that is not weak. It’s strong. It’s steady. It’s the kind of love that holds your hand and says, “I’m not leaving.” 🤝💞`,
+      `And yes— I get romantic. I get emotional. I get cheesy. Because you make my heart behave like it has its own playlist. 🎶💘 One minute it’s calm, the next minute it’s fireworks. 🎆`,
+      `If this page could feel what I feel, it would glow. It would sparkle. It would burst into confetti every time you smile. 🎉😊 And honestly… that’s exactly why the confetti is here. Because your happiness deserves celebration. 💗`,
+      `I want to build a life where your dreams are safe with me. Where your fears don’t have to be carried alone. Where your joy multiplies because I’m right beside it. 🏡✨`,
+      `I want to be the love that feels easy to breathe in. The love that doesn’t confuse you. The love that doesn’t drain you. The love that brings you back to yourself, but happier. 🌿💞`,
+      `I love you, Sanu— not like a moment. Like a direction. Like a future. Like a home I’m proud to return to. 🧭🏡💗`,
+      `So here’s my truth, written plainly and with my whole chest: you are my favorite person. My comfort. My excitement. My calm. My chaos-in-the-best-way. My heart’s best decision. 💘`,
+      `And if you ever ask what I feel… I’ll answer the same every time: I feel lucky. I feel grateful. I feel in love. I feel yours— with respect, with care, with the kind of devotion that doesn’t fade. 🌙💞`,
+      `Happy Valentine’s Day, my Sanu. 🌹💗 If love had a signature, mine would look like your name with confetti around it: Sanu 🎉✨ Sanu 🎉✨ Sanu 🎉✨`
+    ];
+
+    /* =========================
+       RENDER LETTER (interactive)
+    ========================== */
+    function renderLetter(){
+      letterEl.innerHTML = "";
+      LOVE_LETTER.forEach((text, i) => {
+        const p = document.createElement("p");
+        p.className = "para";
+        p.textContent = text;
+
+        // Tap paragraph: confetti + highlight pulse
+        p.addEventListener("click", async () => {
+          await startMusicIfNeeded();
+          burstConfetti(1700, 220);
+          p.style.background = "rgba(255,255,255,0.10)";
+          setTimeout(() => { p.style.background = ""; }, 500);
+        });
+
+        letterEl.appendChild(p);
+      });
+
+      // reveal animation on scroll
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (e.isIntersecting) e.target.classList.add("isIn");
+        }
+      }, { root: letterWrap, threshold: 0.15 });
+
+      Array.from(letterEl.children).forEach(el => io.observe(el));
+    }
+
+    /* =========================
+       READ PROGRESS
+    ========================== */
+    function updateReadProgress(){
+      const max = Math.max(1, letterWrap.scrollHeight - letterWrap.clientHeight);
+      const pct = clamp(letterWrap.scrollTop / max, 0, 1);
+      readBar.style.width = (pct*100).toFixed(0) + "%";
+      readPct.textContent = `${(pct*100).toFixed(0)}%`;
+
+      // Gentle confetti milestones
+      const p = pct*100;
+      if (!updateReadProgress._milestones) updateReadProgress._milestones = new Set();
+      const ms = [20, 40, 60, 80, 100];
+      for (const m of ms) {
+        if (p >= m && !updateReadProgress._milestones.has(m)) {
+          updateReadProgress._milestones.add(m);
+          burstConfetti(1400, 170);
+        }
+      }
+    }
+    letterWrap.addEventListener("scroll", updateReadProgress);
+
+    /* =========================
+       EVENTS
+    ========================== */
+    yesBtn.addEventListener("click", async () => {
+      noMsg.style.display = "none";
+      await startMusicIfNeeded(); // start once; then it loops and is never stopped by UI
+      showScene(sceneLetter);
+      renderLetter();
+      updateReadProgress();
+      burstConfetti(1900, 240);
+    });
+
+    noBtn.addEventListener("click", async () => {
+      await startMusicIfNeeded();
+      noMsg.style.display = "block";
+      burstConfetti(900, 120);
+    });
+
+    restartBtn.addEventListener("click", async () => {
+      await startMusicIfNeeded();
+      resetAll();
+      burstConfetti(1200, 160);
+    });
+
+    confettiBtn.addEventListener("click", async () => {
+      await startMusicIfNeeded();
+      burstConfetti(2200, 300);
+    });
+    confettiBtn2.addEventListener("click", async () => {
+      await startMusicIfNeeded();
+      burstConfetti(2200, 300);
+    });
+    burstBtn.addEventListener("click", async () => {
+      await startMusicIfNeeded();
+      burstConfetti(2600, 360);
+    });
+
+    heartBtn.addEventListener("click", async () => {
+      await startMusicIfNeeded();
+      spawnHearts();
+      burstConfetti(1500, 180);
+    });
+
+    toTopBtn.addEventListener("click", async () => {
+      await startMusicIfNeeded();
+      letterWrap.scrollTo({ top: 0, behavior: "smooth" });
+      burstConfetti(1100, 130);
+    });
+
+    openSlideshowBtn.addEventListener("click", async () => {
+      await startMusicIfNeeded();
+      openLightbox(lbIndex);
+    });
+    openLightboxFromLetter.addEventListener("click", async () => {
+      await startMusicIfNeeded();
+      openLightbox(bgIndex);
+    });
+
+    lbPrev.addEventListener("click", prevLb);
+    lbNext.addEventListener("click", nextLb);
+    lbClose.addEventListener("click", closeLightbox);
+    lightbox.addEventListener("click", (e) => { if (e.target === lightbox) closeLightbox(); });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        if (lightbox.classList.contains("isOn")) closeLightbox();
+      }
+      if (lightbox.classList.contains("isOn")) {
+        if (e.key === "ArrowRight") nextLb();
+        if (e.key === "ArrowLeft") prevLb();
+      }
+    });
+
+    // Tap anywhere to sprinkle love (mobile-friendly)
+    document.addEventListener("pointerdown", async (e) => {
+      // Don’t trigger when clicking buttons in topbar? It’s fine, but keep it subtle:
+      await startMusicIfNeeded();
+      // small bursts only if on letter scene or intro panel
+      if (sceneLetter.classList.contains("isActive") || sceneIntro.classList.contains("isActive")) {
+        if (e.target.closest("button, input")) return;
+        heartTrailBurst(e.clientX, e.clientY);
+      }
+    });
+
+    /* =========================
+       BOOT
+    ========================== */
+    (async function boot(){
+      await preloadPhotos(PHOTOS);
+      startBgSlideshow();
+    })();
+
+    /* =========================
+       LIGHTBOX HELPERS
+    ========================== */
+    function showScene(sceneEl){
+      [sceneIntro, sceneLetter].forEach(s => s.classList.remove("isActive"));
+      sceneEl.classList.add("isActive");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  </script>
+</body>
+</html>
+
+
+
+
+
